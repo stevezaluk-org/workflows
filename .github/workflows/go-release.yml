@@ -1,0 +1,30 @@
+name: "GoReleaser"
+run-name: "goreleaser: ${{ github.ref_name }}"
+
+on:
+  workflow_call:
+    inputs:
+      goreleaser-args:
+        type: string
+        description: "Space separated arguments to pass to goreleaser"
+        required: false
+        default: "release --clean"
+
+# Required so that go-releaser can create the release
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: goreleaser
+      uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # 7.2.3
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        version: "~> v2"
+        args: ${{ inputs.goreleaser-args }}
