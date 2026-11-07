@@ -9,6 +9,11 @@ on:
         description: "Space separated arguments to pass to go-releaser"
         required: false
         default: "release --clean"
+      go-version-file:
+        type: string
+        description: "The go-version file to pass to `setup-go`. Should be relative to the repositories root."
+        required: false
+        default: "go.mod"
 
 jobs:
   release:
@@ -26,7 +31,7 @@ jobs:
     - name: setup-go
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
       with:
-        go-version-file: 'go.mod'
+        go-version-file: ${{ inputs.go-version-file }}
 
     - name: request GH app token
       id: token
