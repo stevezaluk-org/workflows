@@ -1,30 +1,44 @@
-name: "GoReleaser"
-run-name: "goreleaser: ${{ github.ref_name }}"
+name: "goreleaser-release"
+run-name: "goreleaser-release: ${{github.ref_name}}"
 
 on:
   workflow_call:
     inputs:
       goreleaser-args:
         type: string
-        description: "Space separated arguments to pass to goreleaser"
+        description: "Space separated arguments to pass to go-releaser"
         required: false
         default: "release --clean"
 
-# Required so that go-releaser can create the release
-permissions:
-  contents: write
-
 jobs:
   release:
+    permissions:
+      contents: write # required for go-releaser
+
     runs-on: ubuntu-latest
     steps:
     - name: checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false # required to ensure that two different tokens don't conflict
+
+    - name: setup-go
+      uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      with:
+        go-version-file: 'go.mod'
+
+    - name: request GH app token
+      id: token
+      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      with:
+        client-id: ${{ vars.GH_CLIENT_ID }}
+        private-key: ${{ secrets.GH_PRIVATE_KEY }}
 
     - name: goreleaser
       uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # 7.2.3
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ steps.token.outputs.token }}
       with:
         version: "~> v2"
-        args: ${{ inputs.goreleaser-args }}
+        args: release --clean
