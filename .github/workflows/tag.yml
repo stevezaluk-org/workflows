@@ -1,0 +1,39 @@
+name: "Tag"
+run-name: "tag: ${{ github.ref_name }}"
+
+on:
+  workflow_call:
+    inputs:
+      release_branch:
+        type: string
+        description: "The branch to apply the tag to"
+        required: false
+        default: "main"
+
+jobs:
+  tag:
+    permissions:
+      contents: write # required to push the tag
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false # required to ensure that two different tokens don't conflict
+
+      - name: request GH app token
+        id: token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.GH_CLIENT_ID }}
+          private-key: ${{ secrets.GH_PRIVATE_KEY }}
+
+      - name: bump minor version and push tag
+        id: tag_version
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # 7.0.0
+        with:
+          github_token: ${{ steps.token.outputs.token }}
+          default_bump: minor
+          release_branches: ${{ inputs.release_branch }}
