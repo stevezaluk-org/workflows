@@ -17,6 +17,10 @@ on:
       GH_PRIVATE_KEY:
         description: "The private key of the GitHub App used for releases"
         required: true
+    outputs:
+      tag:
+        description: "The new tag that you release branch was tagged with"
+        value: ${{ jobs.tag.outputs.tag }}
 
 # not strictly required for re-usable workflows. But required if you want to use it outside your org
 permissions:
@@ -26,6 +30,9 @@ jobs:
   tag:
     permissions:
       contents: write # required to push the tag
+
+    outputs:
+      tag: ${{ steps.tag_version.outputs.new_tag }}
 
     runs-on: ubuntu-latest
     steps:
