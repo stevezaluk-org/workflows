@@ -9,6 +9,14 @@ on:
         description: "The branch to apply the tag to"
         required: false
         default: "main"
+      GH_CLIENT_ID:
+        type: string
+        description: "The client_id of the GitHub app used for releases"
+        required: true
+    secrets:
+      GH_PRIVATE_KEY:
+        description: "The private key of the GitHub App used for releases"
+        required: true
 
 # not strictly required for re-usable workflows. But required if you want to use it outside your org
 permissions:
@@ -31,7 +39,7 @@ jobs:
         id: token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
-          client-id: ${{ vars.GH_CLIENT_ID }}
+          client-id: ${{ inputs.GH_CLIENT_ID }}
           private-key: ${{ secrets.GH_PRIVATE_KEY }}
 
       - name: bump minor version and push tag
